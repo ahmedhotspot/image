@@ -1,0 +1,36 @@
+﻿# Check if running as administrator
+$isAdmin = ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole] "Administrator")
+if (-not $isAdmin) {
+    Write-Host "[-] Script must be run as administrator."
+    exit
+}
+
+# Check if PSWindowsUpdate module is installed
+$module = Get-Package -Name PSWindowsUpdate -ErrorAction SilentlyContinue
+if (-not $module) {
+    Write-Host "[+] Installing PSWindowsUpdate module"
+    Install-Module -Name PSWindowsUpdate -Force
+    $module = Get-Package -Name PSWindowsUpdate -ErrorAction SilentlyContinue
+    if (-not $module) {
+        Write-Host "[-] Failed to install PSWindowsUpdate module"
+        exit
+    }
+    Write-Host "[+] PSWindowsUpdate module installed successfully"
+} else {
+    Write-Host "[+] PSWindowsUpdate module already installed"
+}
+
+# Check if patch KB5021130 is installed
+$patch = Get-WindowsUpdate -KBArticleID KB5021130 -ErrorAction SilentlyContinue
+if (-not $patch) {
+    Write-Host "[+] Installing patch KB5021130"
+    Get-WindowsUpdate -Install -KBArticleID KB5021130
+    $patch = Get-WindowsUpdate -KBArticleID KB5021130 -ErrorAction SilentlyContinue
+    if (-not $patch) {
+        Write-Host "[-] Failed to install patch KB5021130"
+        exit
+    }
+    Write-Host "[+] Patch KB5021130 installed successfully"
+} else {
+    Write-Host "[+] Patch KB5021130 already installed"
+}
